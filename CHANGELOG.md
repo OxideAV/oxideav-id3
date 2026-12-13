@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.8](https://github.com/OxideAV/oxideav-id3/compare/v0.0.7...v0.0.8) - 2026-12-13
+
+### Other
+
+- update README examples to use current public APIs
+- Repair rustdoc links and mark literal notation as code
+- API hygiene: #[non_exhaustive] on growable enums and records
+
 ### Added
 
 - `Id3Tag::new(version, frames)`, and `ExtendedHeader::with_is_update`
