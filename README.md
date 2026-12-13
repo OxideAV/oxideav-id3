@@ -83,7 +83,7 @@ times:
 use oxideav_id3::{parse_id3v1_enhanced, write_id3v1_enhanced};
 
 // tail = the last >=128 (ideally >=355) bytes of the file.
-# let tail = write_id3v1_enhanced(&oxideav_id3::Id3Tag { version: oxideav_id3::Id3Version::V2_4, frames: vec![] });
+# let tail = write_id3v1_enhanced(&oxideav_id3::Id3Tag::new(oxideav_id3::Id3Version::V2_4, vec![]));
 if let Some((v1, Some(plus))) = parse_id3v1_enhanced(&tail) {
     let title = plus.full_title(&v1);          // up to 90 chars
     let genre = plus.effective_genre(&v1);     // free text beats the byte
@@ -105,20 +105,18 @@ v2.3 / v2.4) or `write_id3v1` (for the 128-byte trailer):
 use oxideav_core::{AttachedPicture, PictureType};
 use oxideav_id3::{write_tag, write_id3v1, Id3Frame, Id3Tag, Id3Version};
 
-let tag = Id3Tag {
-    version: Id3Version::V2_4,
-    frames: vec![
+let tag = Id3Tag::new(
+    Id3Version::V2_4,
+    vec![
         Id3Frame::Text { id: "TIT2".into(), values: vec!["Song".into()] },
         Id3Frame::Text { id: "TPE1".into(), values: vec!["Artist".into()] },
         Id3Frame::Text { id: "TALB".into(), values: vec!["Album".into()] },
-        Id3Frame::Picture(AttachedPicture {
-            mime_type: "image/jpeg".into(),
-            picture_type: PictureType::FrontCover,
-            description: String::new(),
-            data: std::fs::read("cover.jpg")?,
-        }),
+        Id3Frame::Picture(
+            AttachedPicture::new("image/jpeg", PictureType::FrontCover)
+                .with_data(std::fs::read("cover.jpg")?),
+        ),
     ],
-};
+);
 
 let header_bytes = write_tag(&tag, Id3Version::V2_4)?;   // starts with b"ID3"
 let trailer_bytes = write_id3v1(&tag);                   // 128 bytes, starts with b"TAG"
@@ -146,7 +144,7 @@ naive decoders (spec §6.1), build a `WriteOptions` and call
 ```rust
 use oxideav_id3::{write_tag_with_options, Id3Tag, Id3Version, UnsyncMode, WriteOptions};
 
-# let tag = Id3Tag { version: Id3Version::V2_4, frames: vec![] };
+# let tag = Id3Tag::new(Id3Version::V2_4, vec![]);
 // Whole-tag unsync: header flag 0x80 set, the entire serialised body
 // is passed through the unsync transform (`0xFF` → `0xFF 0x00`
 // whenever the next byte would otherwise form a false sync, be a
@@ -178,7 +176,7 @@ v2.4):
 ```rust
 use oxideav_id3::{write_tag_with_options, Id3Tag, Id3Version, WriteOptions};
 
-# let tag = Id3Tag { version: Id3Version::V2_4, frames: vec![] };
+# let tag = Id3Tag::new(Id3Version::V2_4, vec![]);
 let opts = WriteOptions::new().with_crc(true);
 let bytes = write_tag_with_options(&tag, Id3Version::V2_4, &opts)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -208,7 +206,7 @@ audio data on a reverse scan from end-of-file:
 ```rust
 use oxideav_id3::{write_tag_with_options, Id3Tag, Id3Version, WriteOptions};
 
-# let tag = Id3Tag { version: Id3Version::V2_4, frames: vec![] };
+# let tag = Id3Tag::new(Id3Version::V2_4, vec![]);
 let opts = WriteOptions::new().with_footer(true);
 let bytes = write_tag_with_options(&tag, Id3Version::V2_4, &opts)?;
 // bytes[5] & 0x10 == 0x10 (footer-present flag set)
@@ -245,7 +243,7 @@ use oxideav_id3::{
     TextEncodingRestriction, TextFieldsRestriction, WriteOptions,
 };
 
-# let tag = Id3Tag { version: Id3Version::V2_4, frames: vec![] };
+# let tag = Id3Tag::new(Id3Version::V2_4, vec![]);
 let restrictions = Restrictions {
     tag_size: TagSizeRestriction::Max64Frames128Kb,
     text_encoding: TextEncodingRestriction::Iso8859OrUtf8,
@@ -299,7 +297,7 @@ every frame's payload and emits the per-version flag + size field:
 ```rust
 use oxideav_id3::{write_tag_with_options, Id3Tag, Id3Version, WriteOptions};
 
-# let tag = Id3Tag { version: Id3Version::V2_4, frames: vec![] };
+# let tag = Id3Tag::new(Id3Version::V2_4, vec![]);
 let opts = WriteOptions::new().with_compression(true);
 let bytes = write_tag_with_options(&tag, Id3Version::V2_4, &opts)?;
 // per-frame format flags carry 0x08 (compression) | 0x01 (DLI) in
@@ -338,7 +336,7 @@ across the v2.3 ↔ v2.4 vocabulary boundary recursively.
 ```rust
 use oxideav_id3::parse_tag;
 
-# let bytes = oxideav_id3::write_tag(&oxideav_id3::Id3Tag { version: oxideav_id3::Id3Version::V2_4, frames: vec![] }, oxideav_id3::Id3Version::V2_4)?;
+# let bytes = oxideav_id3::write_tag(&oxideav_id3::Id3Tag::new(oxideav_id3::Id3Version::V2_4, vec![]), oxideav_id3::Id3Version::V2_4)?;
 let (tag, _) = parse_tag(&bytes)?;
 for chapter in tag.ordered_chapters() {
     println!(
@@ -413,14 +411,14 @@ v2.2 / v2.3 / v2.4 matrix:
 ```rust
 use oxideav_id3::{convert_tag, Id3Frame, Id3Tag, Id3Version};
 
-let v23 = Id3Tag {
-    version: Id3Version::V2_3,
-    frames: vec![
+let v23 = Id3Tag::new(
+    Id3Version::V2_3,
+    vec![
         Id3Frame::Text { id: "TYER".into(), values: vec!["2024".into()] },
         Id3Frame::Text { id: "TDAT".into(), values: vec!["1806".into()] }, // DDMM
         Id3Frame::Text { id: "TIME".into(), values: vec!["1345".into()] }, // HHMM
     ],
-};
+);
 // TYER + TDAT + TIME fold into one TDRC ISO-8601 timestamp.
 let v24 = convert_tag(&v23, Id3Version::V2_4)?;       // or v23.to_version(...)
 assert!(v24.frames.iter().any(|f|
