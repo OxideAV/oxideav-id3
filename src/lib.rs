@@ -1873,7 +1873,7 @@ fn parse_decimal_u32(s: &str) -> Option<u32> {
 
 /// Typed view of the `TSRC` "ISRC" frame (spec v2.3 §4.2.1 / v2.4
 /// §4.2.1). The frame "should contain the International Standard
-/// Recording Code [ISRC] (12 characters)". The spec body fixes only the
+/// Recording Code \[ISRC\] (12 characters)". The spec body fixes only the
 /// length — twelve characters — and cites `[ISRC]` (ISO 3901) for the
 /// code's meaning without reproducing its internal field layout, so this
 /// view validates exactly the constraint the ID3 spec itself states: a
@@ -3213,7 +3213,7 @@ impl Id3Frame {
     ///   entry in [`Id3Frame::Text::values`]).
     ///
     /// The accessor walks the parser's already-NUL-split `values` and
-    /// applies [`parse_tcon_value`] to each, so both dialects flatten to
+    /// applies `parse_tcon_value` to each, so both dialects flatten to
     /// the same `Vec<ContentType>` in left-to-right wire order. Numeric
     /// references resolve their name against the same Winamp-extended
     /// ID3v1 genre table [`parse_id3v1`] uses; an out-of-table number
@@ -3392,7 +3392,7 @@ impl Id3Frame {
 
     /// Typed view of the `TSRC` "ISRC" frame (spec v2.3 §4.2.1 / v2.4
     /// §4.2.1). The frame "should contain the International Standard
-    /// Recording Code [ISRC] (12 characters)".
+    /// Recording Code \[ISRC\] (12 characters)".
     ///
     /// Returns `None` for any frame other than `TSRC`. For `TSRC` it
     /// returns the parsed [`Isrc`] for the frame's first value (a
@@ -7882,7 +7882,7 @@ pub enum UnsyncMode {
     None,
     /// Whole-tag unsynchronisation. The entire serialised body
     /// (every frame header plus payload) is passed through
-    /// [`apply_unsync`] and the header flag bit 0x80 is set. The
+    /// `apply_unsync` and the header flag bit 0x80 is set. The
     /// 28-bit synchsafe size in the header reflects the
     /// post-unsync byte count, matching what the spec says callers
     /// should compute. Suitable for both v2.3 and v2.4 (v2.4
@@ -9898,7 +9898,7 @@ pub fn id3v1_genre_index(name: &str) -> Option<u8> {
 /// * **v2.3/v2.4 → v2.2** first folds to the v2.3 vocabulary (so a v2.4
 ///   `TDRC` splits back to `TYER`/`TDAT`/`TIME` first) and then **drops
 ///   every frame the ID3v2.2 §4 frame set does not define** — the same
-///   closed set the v2.2 *writer* honours via [`demote_to_v22`]. Frames
+///   closed set the v2.2 *writer* honours via `demote_to_v22`. Frames
 ///   such as `RVA2`, `EQU2`, `SEEK`, `SIGN`, `ASPI`, `TMCL`, `TIPL`,
 ///   `OWNE`, `COMR`, `USER`, `PRIV`, `SYTC`-successors-without-a-v2.2-id,
 ///   etc. have no v2.2 home and are removed rather than emitted under an
