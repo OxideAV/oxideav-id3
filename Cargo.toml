@@ -14,7 +14,7 @@ keywords = ["multimedia", "audio", "id3", "mp3", "metadata"]
 categories = ["multimedia::audio", "parser-implementations"]
 
 [dependencies]
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 
 # `compcol` (Karpelès Lab's compression collection, the workspace-wide
 # choice for byte-stream codecs) supplies the RFC 1950 zlib stream the
